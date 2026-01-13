@@ -5,18 +5,28 @@ import { useDispatch, useSelector } from 'react-redux';
 import { addToSections, moveStory } from './store';
 import type { RootState } from './store';
 import { CreateTodo } from './CreateTodo';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 function App() {
   const [popupVisible, setPopupVisible] = useState(false); // You can replace this with actual state management for popup visibility
   const sections = useSelector((state: RootState) => state.kanban.sections);
+  const kanbanState = useSelector((state: RootState) => state.kanban);
   const dispatch = useDispatch();
   
+  useEffect(() => {
+    window.localStorage.setItem('kanbanState', JSON.stringify(kanbanState));
+  }, [kanbanState]);
+
+  console.log(JSON.parse(window.localStorage.getItem('kanbanState') || '{}'))
+
+  function togglePopup() {
+    setPopupVisible(!popupVisible);
+  }
+
   return (
     <>
-    <button onClick={() => setPopupVisible(true)}>Open Create Todo</button>
     <DndContext onDragEnd={handleDragEnd}>
-      <MultipleDroppables />
+      <MultipleDroppables handleAddTodo={setPopupVisible} />
       <CreateTodo toggleDisplay={() => setPopupVisible(false)} display={popupVisible} handleAddTodo={handleAddTodo} />
     </DndContext>
     </>
@@ -51,7 +61,7 @@ function App() {
   }
 
 
-  function handleAddTodo(title, tag, section) {
+  function handleAddTodo(title: string, tag: string, section: keyof RootState['kanban']['sections']) {
     console.log({ title, tag, section });
 
     dispatch(addToSections({

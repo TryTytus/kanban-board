@@ -1,7 +1,6 @@
 import { configureStore, createSlice } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
 
-
 interface Story {
   id: string;
   title: string;
@@ -17,18 +16,18 @@ interface KanbanState {
   };
 }
 
-const initialState: KanbanState = {
+const savedState = window.localStorage.getItem('kanbanState');
+
+const initialState: KanbanState = savedState ? JSON.parse(savedState) : {
   dropId: '1',
   sections: {
-    todo: [{
-        id: 'story-1',
-        title: 'Story 1',
-        tag: 'Design'
-    }],
+    todo: [],
     inprogress: [],
     done: []
   }
 };
+
+window.localStorage.setItem('kanbanState', JSON.stringify(initialState))
 
 const kanbanSlice = createSlice({
   name: 'kanban',
